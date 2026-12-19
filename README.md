@@ -5,7 +5,7 @@ A web system for a barangay hall's document requests. Staff register residents, 
 documents the barangay issues (clearances, certificates, IDs), file requests for residents, take
 simulated payments (cash, GCash, Maya; no real money), and move each request from submission to release.
 
-Built with **ASP.NET Core MVC (C#)**, **Entity Framework Core** with **MySQL**, and **Bootstrap 5**.
+Built with **ASP.NET Core MVC (C#)**, **Entity Framework Core** with **SQLite**, and **Bootstrap 5**.
 
 ## Members and roles
 
@@ -19,7 +19,7 @@ Built with **ASP.NET Core MVC (C#)**, **Entity Framework Core** with **MySQL**, 
 
 ## Objectives
 
-- Keep residents, document types, requests and payments in one relational MySQL database.
+- Keep residents, document types, requests and payments in one relational SQLite database.
 - Give barangay staff full Create, Read, Search/Filter, Update and Delete for each record.
 - Enforce the office's rules automatically: one open request per document, payment before
   processing, OR numbers on approved payments, and no deleting records that others depend on.
@@ -27,10 +27,10 @@ Built with **ASP.NET Core MVC (C#)**, **Entity Framework Core** with **MySQL**, 
 ## System architecture
 
 ```
- Browser ──HTTP──▶ ASP.NET Core MVC (C#)                                   MySQL / MariaDB
-                   ┌───────────────────────────────────────────────┐       (XAMPP)
+ Browser ──HTTP──▶ ASP.NET Core MVC (C#)                                   SQLite
+                   ┌───────────────────────────────────────────────┐       (one file)
                    │ Controllers   Residents, DocumentTypes,       │
-                   │               ClearanceRequests, PaymentRecords│       barangay_portal
+                   │               ClearanceRequests, PaymentRecords│       barangay.db
                    │      │  LINQ                                  │        Residents
                    │      ▼                                        │  SQL   DocumentTypes
                    │ BarangayContext (EF Core DbContext) ──────────┼──────▶ ClearanceRequests
@@ -41,8 +41,8 @@ Built with **ASP.NET Core MVC (C#)**, **Entity Framework Core** with **MySQL**, 
                    └───────────────────────────────────────────────┘
 ```
 
-**Tech stack:** C# · ASP.NET Core MVC (.NET 10) · Entity Framework Core 9 · Pomelo MySQL provider ·
-MySQL 8 or MariaDB (XAMPP) · Razor views · Bootstrap 5 + Bootstrap Icons · jQuery Validation (client side)
+**Tech stack:** C# · ASP.NET Core MVC (.NET 10) · Entity Framework Core 10 · SQLite ·
+Razor views · Bootstrap 5 + Bootstrap Icons · jQuery Validation (client side)
 
 - **Models** carry the validation rules as data annotations (`[Required]`, `[StringLength]`, `[Range]`,
   `[RegularExpression]`), checked in the browser and again on the server.
@@ -91,33 +91,30 @@ Resident 1 ──── * ClearanceRequest * ──── 1 DocumentType
 
 ## Setup and installation
 
-**You need:** [XAMPP](https://www.apachefriends.org/) (MySQL), the [.NET 10 SDK](https://dotnet.microsoft.com/download), and Git.
+**You need:** the [.NET 10 SDK](https://dotnet.microsoft.com/download) and Git. No database server to install: SQLite is a file.
 
 1. **Clone**
    ```bash
    git clone https://github.com/retniw000/Barangay-Community-Facility-Document-Request-Portal.git
    cd Barangay-Community-Facility-Document-Request-Portal/BarangayPortalMvc
    ```
-2. **Start MySQL** in the XAMPP Control Panel.
-3. **Check the connection string** in `appsettings.json`. The default works with XAMPP (user `root`, no password):
-   ```json
-   "BarangayDb": "Server=localhost;Port=3306;Database=barangay_portal;User=root;Password=;"
-   ```
-4. **Run**
+2. **Run**
    ```bash
    dotnet run
    ```
    Open the address it prints (e.g. `http://localhost:5209`).
-   The first run creates the `barangay_portal` database, its 4 tables and the 6 document types by itself
-   (EF Core `EnsureCreated` in `Program.cs`), so there is no migration step.
+   The first run creates `barangay.db` in the `BarangayPortalMvc` folder, with its 4 tables and the
+   6 document types (EF Core `EnsureCreated` in `Program.cs`), so there is no migration step.
+   The connection string is `"BarangayDb": "Data Source=barangay.db"` in `appsettings.json`.
 
-If a page says MySQL isn't running, start it in XAMPP and reload.
+To start over with an empty database, stop the app, delete `barangay.db`, and run it again.
+To look inside the tables, open `barangay.db` with [DB Browser for SQLite](https://sqlitebrowser.org/).
 
 ## Project structure
 
 ```
 BarangayPortalMvc/
-  Program.cs                     services, EF Core + MySQL, creates the database, routing
+  Program.cs                     services, EF Core + SQLite, creates the database, routing
   appsettings.json               connection string, barangay and staff name
   Models/                        Resident, DocumentType, ClearanceRequest, PaymentRecord (+ enums)
   Data/BarangayContext.cs        DbContext: tables, relationships, unique indexes, seed data

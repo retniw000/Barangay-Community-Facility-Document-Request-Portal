@@ -4,12 +4,12 @@
 }
 <div class="card border-danger-subtle mx-auto" style="max-width: 640px">
     <div class="card-body p-4">
-        <h1 class="h3 text-danger"><i class="bi bi-plug"></i> Something went wrong</h1>
-        <p class="mb-2">The page couldn't load. The most common cause is that MySQL isn't running.</p>
+        <h1 class="h3 text-danger"><i class="bi bi-exclamation-triangle"></i> Something went wrong</h1>
+        <p class="mb-2">The page couldn't load.</p>
         <ul>
-            <li>Start <strong>MySQL</strong> in the XAMPP Control Panel, then reload this page.</li>
-            <li>Check the connection string <code>BarangayDb</code> in <code>appsettings.json</code>.</li>
-            <li>If the tables are missing, run <code>dotnet ef database update</code>.</li>
+            <li>Reload the page, or go back and try again.</li>
+            <li>Check the connection string <code>BarangayDb</code> in <code>appsettings.json</code> (default: <code>Data Source=barangay.db</code>).</li>
+            <li>If the database looks broken, stop the app, delete <code>barangay.db</code> and run it again. It is created fresh, with the 6 document types.</li>
         </ul>
         @if (Model.ShowRequestId)
         {

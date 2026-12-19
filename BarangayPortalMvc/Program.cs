@@ -6,39 +6,22 @@ var builder = WebApplication.CreateBuilder(args);
 // MVC: controllers + Razor views
 builder.Services.AddControllersWithViews();
 
-// EF Core with MySQL (XAMPP's MariaDB or MySQL 8) through the Pomelo provider.
-// The connection string is "BarangayDb" in appsettings.json.
+// EF Core with SQLite. The connection string is "BarangayDb" in appsettings.json
+// ("Data Source=barangay.db": the database is one file in the project folder).
 var connectionString = builder.Configuration.GetConnectionString("BarangayDb")
     ?? throw new InvalidOperationException("Add ConnectionStrings:BarangayDb to appsettings.json.");
 
-ServerVersion serverVersion;
-try
-{
-    serverVersion = ServerVersion.AutoDetect(connectionString);     // asks the server which version it runs
-}
-catch
-{
-    serverVersion = new MariaDbServerVersion(new Version(10, 4, 32)); // XAMPP's MariaDB, if MySQL isn't up yet
-}
-
 builder.Services.AddDbContext<BarangayContext>(options =>
-    options.UseMySql(connectionString, serverVersion));
+    options.UseSqlite(connectionString));
 
 var app = builder.Build();
 
-// Create the barangay_portal database, its 4 tables and the 6 document types the first time the app runs,
-// so nobody has to run a migration. Start MySQL in XAMPP before "dotnet run".
+// Create barangay.db with its 4 tables and the 6 document types the first time the app runs,
+// so nobody has to run a migration.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BarangayContext>();
-    try
-    {
-        db.Database.EnsureCreated();
-    }
-    catch (Exception ex)
-    {
-        app.Logger.LogWarning(ex, "Could not reach MySQL. Start it in XAMPP, then run the app again.");
-    }
+    db.Database.EnsureCreated();
 }
 
 if (!app.Environment.IsDevelopment())
@@ -48,7 +31,7 @@ if (!app.Environment.IsDevelopment())
 }
 else
 {
-    // Show the friendly "start MySQL" page in development too, instead of a stack trace
+    // Show the friendly error page in development too, instead of a stack trace
     app.UseExceptionHandler("/Home/Error");
 }
 
