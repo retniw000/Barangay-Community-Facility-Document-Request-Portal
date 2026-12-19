@@ -26,6 +26,21 @@ builder.Services.AddDbContext<BarangayContext>(options =>
 
 var app = builder.Build();
 
+// Create the barangay_portal database, its 4 tables and the 6 document types the first time the app runs,
+// so nobody has to run a migration. Start MySQL in XAMPP before "dotnet run".
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<BarangayContext>();
+    try
+    {
+        db.Database.EnsureCreated();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Could not reach MySQL. Start it in XAMPP, then run the app again.");
+    }
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

@@ -12,7 +12,7 @@ Built with **ASP.NET Core MVC (C#)**, **Entity Framework Core** with **MySQL**, 
 | Member | Role | Main work in this repo |
 |---|---|---|
 | Bulan, Zaldy Marcus B. ([@retniw000](https://github.com/retniw000)) | Project lead | Project setup (`Program.cs`, `appsettings.json`), layout and theme, dashboard (`HomeController`), README, pull requests |
-| Del Mundo, Matthew (@username) | Database and models | `Models/` (Resident, DocumentType, ClearanceRequest, PaymentRecord), `Data/BarangayContext.cs`, EF Core migrations |
+| Del Mundo, Matthew (@username) | Database and models | `Models/` (Resident, DocumentType, ClearanceRequest, PaymentRecord), `Data/BarangayContext.cs` |
 | Librado, Calvin Terrence (@username) | Residents module | `ResidentsController` and `Views/Residents` |
 | Orongan, Leandro Ulysis (@username) | Document types and payments modules | `DocumentTypesController`, `PaymentRecordsController` and their views |
 | Paz, Laurence (@username) | Requests module | `ClearanceRequestsController` and `Views/ClearanceRequests` (request workflow) |
@@ -67,7 +67,7 @@ Resident 1 ──── * ClearanceRequest * ──── 1 DocumentType
 
 - Resident → Requests and DocumentType → Requests: **Restrict** (can't delete while requests exist).
 - Request → Payments: **Cascade** (payments are deleted with their request).
-- The six document types the barangay issues are seeded by the first migration. Residents and requests start empty.
+- The six document types the barangay issues are added when the database is first created. Residents and requests start empty.
 
 ## CRUD modules and rules
 
@@ -103,16 +103,13 @@ Resident 1 ──── * ClearanceRequest * ──── 1 DocumentType
    ```json
    "BarangayDb": "Server=localhost;Port=3306;Database=barangay_portal;User=root;Password=;"
    ```
-4. **Create the database and tables** with the EF Core migrations:
-   ```bash
-   dotnet tool install --global dotnet-ef
-   dotnet ef database update
-   ```
-5. **Run**
+4. **Run**
    ```bash
    dotnet run
    ```
    Open the address it prints (e.g. `http://localhost:5209`).
+   The first run creates the `barangay_portal` database, its 4 tables and the 6 document types by itself
+   (EF Core `EnsureCreated` in `Program.cs`), so there is no migration step.
 
 If a page says MySQL isn't running, start it in XAMPP and reload.
 
@@ -120,11 +117,10 @@ If a page says MySQL isn't running, start it in XAMPP and reload.
 
 ```
 BarangayPortalMvc/
-  Program.cs                     services, EF Core + MySQL, routing
+  Program.cs                     services, EF Core + MySQL, creates the database, routing
   appsettings.json               connection string, barangay and staff name
   Models/                        Resident, DocumentType, ClearanceRequest, PaymentRecord (+ enums)
   Data/BarangayContext.cs        DbContext: tables, relationships, unique indexes, seed data
-  Migrations/                    EF Core migrations (create the MySQL tables)
   Controllers/                   Home, Residents, DocumentTypes, ClearanceRequests, PaymentRecords
   Views/                         Razor views per controller + Shared (layout, alerts, status badges)
   wwwroot/                       site.css (theme), site.js (live refresh), Bootstrap and jQuery
