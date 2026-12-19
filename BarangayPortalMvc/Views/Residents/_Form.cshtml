@@ -1,0 +1,80 @@
+@model Resident
+@* Fields shared by Create and Edit *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="FirstName" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="MiddleName" class="form-label"></label>
+        <input asp-for="MiddleName" class="form-control" />
+        <span asp-validation-for="MiddleName"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="LastName" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="BirthDate" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="BirthDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="BirthDate"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Sex" class="form-label"></label> <span class="text-danger">*</span>
+        <select asp-for="Sex" class="form-select">
+            <option value="">Choose…</option>
+            <option>Female</option>
+            <option>Male</option>
+        </select>
+        <span asp-validation-for="Sex"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="CivilStatus" class="form-label"></label> <span class="text-danger">*</span>
+        <select asp-for="CivilStatus" class="form-select">
+            <option value="">Choose…</option>
+            <option>Single</option>
+            <option>Married</option>
+            <option>Widowed</option>
+            <option>Separated</option>
+        </select>
+        <span asp-validation-for="CivilStatus"></span>
+    </div>
+
+    <div class="col-md-8">
+        <label asp-for="Address" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="Address" class="form-control" placeholder="27 Sampaguita St." />
+        <span asp-validation-for="Address"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Purok" class="form-label"></label> <span class="text-danger">*</span>
+        <select asp-for="Purok" class="form-select">
+            <option value="">Choose…</option>
+            @foreach (var p in ResidentsController.Puroks)
+            {
+                <option>@p</option>
+            }
+        </select>
+        <span asp-validation-for="Purok"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ContactNumber" class="form-label"></label>
+        <input asp-for="ContactNumber" class="form-control" placeholder="09171234567" inputmode="numeric" />
+        <span asp-validation-for="ContactNumber"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ResidentSinceYear" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="ResidentSinceYear" class="form-control" />
+        <span asp-validation-for="ResidentSinceYear"></span>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check mb-2">
+            <input asp-for="IsVoter" class="form-check-input" />
+            <label asp-for="IsVoter" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
