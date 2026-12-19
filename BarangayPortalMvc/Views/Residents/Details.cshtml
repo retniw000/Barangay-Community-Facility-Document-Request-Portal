@@ -1,0 +1,62 @@
+@model Resident
+@{
+    ViewData["Title"] = Model.FullName;
+    ViewData["Live"] = true;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@Model.FullName</h1>
+        <p>@Model.Address, @Model.Purok</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="ClearanceRequests" asp-action="Create" asp-route-residentId="@Model.Id" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> New request</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Details</div>
+            <div class="card-body">
+                <dl class="info mb-0">
+                    <dt>Birth date</dt><dd>@Model.BirthDate.ToString("MMMM d, yyyy") (@Model.Age years old)</dd>
+                    <dt>Sex</dt><dd>@Model.Sex</dd>
+                    <dt>Civil status</dt><dd>@Model.CivilStatus</dd>
+                    <dt>Contact number</dt><dd>@(Model.ContactNumber ?? "—")</dd>
+                    <dt>Resident since</dt><dd>@Model.ResidentSinceYear</dd>
+                    <dt>Registered voter</dt><dd>@(Model.IsVoter ? "Yes" : "No")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card table-card h-100">
+            <div class="card-header bg-white fw-semibold">Requests (@Model.Requests.Count)</div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Request no.</th><th>Document</th><th>Purpose</th><th>Status</th><th>Filed</th></tr></thead>
+                    <tbody>
+                        @if (Model.Requests.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-secondary py-4">No requests yet.</td></tr>
+                        }
+                        @foreach (var q in Model.Requests.OrderByDescending(q => q.CreatedAt))
+                        {
+                            <tr data-row="@q.Id-@q.Status">
+                                <td><a asp-controller="ClearanceRequests" asp-action="Details" asp-route-id="@q.Id" class="mono text-decoration-none">@q.ReferenceNo</a></td>
+                                <td>@q.DocumentType?.Name</td>
+                                <td>@q.Purpose</td>
+                                <td><partial name="_RequestStatus" model="q.Status" /></td>
+                                <td>@q.CreatedAt.ToString("MMM d, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link px-0 mt-3"><i class="bi bi-arrow-left"></i> Back to residents</a>

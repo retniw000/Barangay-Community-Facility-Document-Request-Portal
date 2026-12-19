@@ -13,7 +13,7 @@ Built with **ASP.NET Core MVC (C#)**, **Entity Framework Core** with **SQLite**,
 |---|---|---|
 | Bulan, Zaldy Marcus B. ([@retniw000](https://github.com/retniw000)) | Project lead | Project setup (`Program.cs`, `appsettings.json`), layout and theme, dashboard (`HomeController`), README, pull requests |
 | Del Mundo, Matthew (@username) | Database and models | `Models/` (Resident, DocumentType, ClearanceRequest, PaymentRecord), `Data/BarangayContext.cs` |
-| Librado, Calvin Terrence (@username) | Residents module | `ResidentsController` and `Views/Residents` |
+| Librado, Calvin Terrence ([@terrence0716](https://github.com/terrence0716)) | Residents module | `ResidentsController` and `Views/Residents` |
 | Orongan, Leandro Ulysis (@username) | Document types and payments modules | `DocumentTypesController`, `PaymentRecordsController` and their views |
 | Paz, Laurence (@username) | Requests module | `ClearanceRequestsController` and `Views/ClearanceRequests` (request workflow) |
 
