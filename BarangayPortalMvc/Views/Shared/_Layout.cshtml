@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · e-Serbisyo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body data-live="@(ViewData["Live"] is true ? "true" : "false")">
+    <div class="weave" aria-hidden="true"></div>
+    <header>
+        <nav class="navbar navbar-expand-lg bg-white border-bottom">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <span class="seal"><i class="bi bi-bank2"></i></span>
+                    <span>
+                        <span class="brand-name">e-Serbisyo</span>
+                        <span class="brand-sub">@(Configuration["Portal:BarangayName"] ?? "Barangay Maligaya")</span>
+                    </span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    @{ var current = ViewContext.RouteData.Values["controller"]?.ToString(); }
+                    <ul class="navbar-nav ms-auto gap-lg-1">
+                        <li class="nav-item"><a class="nav-link @(current == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link @(current == "ClearanceRequests" ? "active" : "")" asp-controller="ClearanceRequests" asp-action="Index"><i class="bi bi-files"></i> Requests</a></li>
+                        <li class="nav-item"><a class="nav-link @(current == "Residents" ? "active" : "")" asp-controller="Residents" asp-action="Index"><i class="bi bi-people"></i> Residents</a></li>
+                        <li class="nav-item"><a class="nav-link @(current == "DocumentTypes" ? "active" : "")" asp-controller="DocumentTypes" asp-action="Index"><i class="bi bi-file-earmark-text"></i> Document types</a></li>
+                        <li class="nav-item"><a class="nav-link @(current == "PaymentRecords" ? "active" : "")" asp-controller="PaymentRecords" asp-action="Index"><i class="bi bi-wallet2"></i> Payments</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="container py-4">
+        <partial name="_Alerts" />
+        @RenderBody()
+    </main>
+
+    <footer class="border-top py-3 mt-4">
+        <div class="container d-flex justify-content-between small text-secondary">
+            <span>&copy; @DateTime.Now.Year Barangay e-Serbisyo · Document Request Portal</span>
+            <span class="live" id="live" title="Tables refresh by themselves when the data changes"><span class="dot"></span> Live</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

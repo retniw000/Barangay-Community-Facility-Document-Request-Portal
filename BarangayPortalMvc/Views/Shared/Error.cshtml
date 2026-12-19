@@ -1,0 +1,19 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+<div class="card border-danger-subtle mx-auto" style="max-width: 640px">
+    <div class="card-body p-4">
+        <h1 class="h3 text-danger"><i class="bi bi-plug"></i> Something went wrong</h1>
+        <p class="mb-2">The page couldn't load. The most common cause is that MySQL isn't running.</p>
+        <ul>
+            <li>Start <strong>MySQL</strong> in the XAMPP Control Panel, then reload this page.</li>
+            <li>Check the connection string <code>BarangayDb</code> in <code>appsettings.json</code>.</li>
+            <li>If the tables are missing, run <code>dotnet ef database update</code>.</li>
+        </ul>
+        @if (Model.ShowRequestId)
+        {
+            <p class="small text-secondary mb-0">Request ID: <code>@Model.RequestId</code></p>
+        }
+    </div>
+</div>
