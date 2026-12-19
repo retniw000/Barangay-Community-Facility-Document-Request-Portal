@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# SQLite database (created on first run)
+barangay.db
+barangay.db-shm
+barangay.db-wal
