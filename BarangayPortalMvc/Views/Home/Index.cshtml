@@ -1,0 +1,95 @@
+@model List<ClearanceRequest>
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Live"] = true;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p>@(Configuration["Portal:BarangayName"] ?? "Barangay Maligaya") · Document Request Portal</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="ClearanceRequests" asp-action="Create" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> New request</a>
+        <a asp-controller="Residents" asp-action="Create" class="btn btn-outline-primary"><i class="bi bi-person-plus"></i> Add resident</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a class="card stat-card h-100" asp-controller="ClearanceRequests" asp-action="Index">
+            <div class="card-body"><div class="stat-label"><i class="bi bi-files"></i> Open requests</div><div class="stat-value text-primary">@ViewBag.OpenRequests</div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="card stat-card h-100" asp-controller="ClearanceRequests" asp-action="Index" asp-route-status="ForPayment">
+            <div class="card-body"><div class="stat-label"><i class="bi bi-wallet2"></i> Waiting for payment</div><div class="stat-value" style="color:#7a5900">@ViewBag.ForPayment</div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="card stat-card h-100" asp-controller="ClearanceRequests" asp-action="Index" asp-route-status="ReadyForPickup">
+            <div class="card-body"><div class="stat-label"><i class="bi bi-bag-check"></i> Ready for pickup</div><div class="stat-value text-success">@ViewBag.ReadyForPickup</div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="card stat-card h-100" asp-controller="PaymentRecords" asp-action="Index" asp-route-status="Paid">
+            <div class="card-body"><div class="stat-label"><i class="bi bi-cash-stack"></i> Collected</div><div class="stat-value">₱@(((decimal)ViewBag.Collected).ToString("N0"))</div></div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card table-card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Latest activity</span>
+                <a asp-controller="ClearanceRequests" asp-action="Index" asp-route-status="all" class="small">See all requests</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Request no.</th><th>Resident</th><th>Document</th><th>Status</th><th>Updated</th></tr></thead>
+                    <tbody>
+                        @if (Model.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-secondary py-5">
+                                <i class="bi bi-inbox fs-2 d-block mb-1"></i>No requests yet.
+                                <a asp-controller="Residents" asp-action="Create">Add a resident</a>, then file their first request.
+                            </td></tr>
+                        }
+                        @foreach (var r in Model)
+                        {
+                            <tr data-row="@r.Id-@r.Status">
+                                <td><a asp-controller="ClearanceRequests" asp-action="Details" asp-route-id="@r.Id" class="mono text-decoration-none">@r.ReferenceNo</a></td>
+                                <td>@r.Resident?.FullName</td>
+                                <td>@r.DocumentType?.Name</td>
+                                <td><partial name="_RequestStatus" model="r.Status" /></td>
+                                <td class="text-nowrap">@r.UpdatedAt.ToString("MMM d, h:mm tt")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Records</div>
+            <div class="list-group list-group-flush">
+                <a asp-controller="Residents" asp-action="Index" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                    <span><i class="bi bi-people text-primary"></i> Residents</span><span class="badge rounded-1 text-bg-light fs-6">@ViewBag.Residents</span>
+                </a>
+                <a asp-controller="DocumentTypes" asp-action="Index" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                    <span><i class="bi bi-file-earmark-text text-primary"></i> Document types open</span><span class="badge rounded-1 text-bg-light fs-6">@ViewBag.Documents</span>
+                </a>
+                <a asp-controller="PaymentRecords" asp-action="Index" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3">
+                    <span><i class="bi bi-wallet2 text-primary"></i> Payments</span><i class="bi bi-chevron-right text-secondary"></i>
+                </a>
+            </div>
+            <div class="card-body border-top small text-secondary">
+                <strong class="text-body d-block mb-1">Request workflow</strong>
+                Submitted → Under review → For payment → Processing → Ready for pickup → Released.
+                Free documents skip payment.
+            </div>
+        </div>
+    </div>
+</div>

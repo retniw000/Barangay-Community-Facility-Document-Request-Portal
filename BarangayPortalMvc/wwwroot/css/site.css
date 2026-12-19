@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Barangay e-Serbisyo — theme on top of Bootstrap 5
+   Inabel weaving colors (indigo, buri yellow, madder red), Bricolage Grotesque,
+   less-rounded corners.
+   ========================================================================== */
+
+:root {
+  --indigo: #1f4fe0;
+  --indigo-dark: #183fb4;
+  --indigo-soft: #dce4ff;
+  --buri: #f5b800;
+  --buri-soft: #ffd84d;
+  --madder: #e0352b;
+  --abaca: #fff1cc;
+
+  --bs-font-sans-serif: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-bg: #fcfcfd;
+  --bs-body-color: #181c22;
+  --bs-primary: var(--indigo);
+  --bs-primary-rgb: 31, 79, 224;
+  --bs-warning-rgb: 255, 216, 77;
+  --bs-danger: var(--madder);
+  --bs-danger-rgb: 224, 53, 43;
+  --bs-success-rgb: 19, 128, 74;
+  --bs-link-color: var(--indigo);
+  --bs-link-color-rgb: 31, 79, 224;
+  --bs-link-hover-color: var(--indigo-dark);
+  --bs-border-radius: 6px;
+  --bs-border-radius-lg: 10px;
+}
+
+body { font-size: 15px; }
+h1, .h1, h2, .h2, h3, .h3 { font-weight: 600; letter-spacing: -0.01em; }
+
+/* Inabel weave band */
+.weave {
+  height: 12px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(255, 255, 255, .55) 22px 24px),
+    repeating-linear-gradient(90deg,
+      var(--indigo) 0 26px, var(--buri) 26px 34px, var(--madder) 34px 46px,
+      var(--abaca) 46px 52px, var(--indigo) 52px 60px, var(--madder) 60px 64px);
+}
+
+/* Navbar */
+.seal {
+  width: 38px; height: 38px; border-radius: 8px; display: inline-grid; place-items: center;
+  background: var(--indigo); color: var(--buri-soft); font-size: 20px;
+}
+.brand-name { display: block; font-weight: 700; color: var(--indigo); line-height: 1.1; }
+.brand-sub { display: block; font-size: 12px; color: #5b6070; line-height: 1.1; }
+.navbar .nav-link { font-weight: 500; border-radius: 6px; padding: .45rem .8rem !important; }
+.navbar .nav-link.active { background: var(--buri-soft); color: #251a00; }
+.navbar .nav-link:hover:not(.active) { background: #eff1f4; }
+
+/* Buttons */
+.btn { font-weight: 600; }
+.btn-primary {
+  --bs-btn-bg: var(--indigo); --bs-btn-border-color: var(--indigo);
+  --bs-btn-hover-bg: var(--indigo-dark); --bs-btn-hover-border-color: var(--indigo-dark);
+  --bs-btn-active-bg: var(--indigo-dark); --bs-btn-active-border-color: var(--indigo-dark);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--indigo); --bs-btn-border-color: var(--indigo);
+  --bs-btn-hover-bg: var(--indigo); --bs-btn-hover-border-color: var(--indigo);
+  --bs-btn-active-bg: var(--indigo); --bs-btn-active-border-color: var(--indigo);
+}
+.btn-soft { background: var(--indigo-soft); color: #001a63; border: 0; }
+.btn-soft:hover { background: #cbd7ff; color: #001a63; }
+
+/* Page header */
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.page-head h1 { margin: 0; font-size: 1.9rem; }
+.page-head p { margin: .25rem 0 0; color: #5b6070; }
+
+/* Stat cards */
+.stat-card { border: 0; background: #f2f4f7; transition: background .15s; }
+.stat-card .stat-label { font-size: 13px; color: #5b6070; font-weight: 500; }
+.stat-card .stat-value { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+a.stat-card { text-decoration: none; color: inherit; }
+a.stat-card:hover { background: #e8ebf0; }
+.stat-card.active { background: var(--indigo); color: #fff; }
+.stat-card.active .stat-label { color: #dce4ff; }
+
+/* Tables */
+.table-card { overflow: hidden; }
+.table { margin-bottom: 0; --bs-table-hover-bg: #f6f8ff; }
+.table thead th {
+  background: #f5f6f8; color: #434750; font-size: 12.5px; font-weight: 600;
+  text-transform: none; white-space: nowrap; border-bottom-width: 1px;
+}
+.table td { vertical-align: middle; }
+.table .sub { display: block; font-size: 12.5px; color: #6b7080; }
+.mono { font-variant-numeric: tabular-nums; font-weight: 600; }
+tr.fresh td { animation: fresh 2.4s ease-out; }
+@keyframes fresh { from { background: var(--abaca); } to { background: transparent; } }
+
+/* Badges */
+.badge { font-weight: 600; font-size: 12px; padding: .38em .6em; }
+.badge .bi { margin-right: 2px; }
+.text-bg-warning { background: var(--buri-soft) !important; color: #251a00 !important; }
+.badge-review { background: #ffe8c2; color: #6b3c00; }
+.badge-processing { background: #e4dcff; color: #2e1a80; }
+
+/* Forms */
+.form-label { font-weight: 500; font-size: 14px; color: #434750; }
+.form-control, .form-select { border-color: #9a9ea9; }
+.form-control::placeholder { color: #a3a8b3; }
+.form-control:focus, .form-select:focus { border-color: var(--indigo); box-shadow: 0 0 0 .2rem rgba(31, 79, 224, .15); }
+.field-validation-error { color: var(--madder); font-size: 13px; }
+.input-validation-error { border-color: var(--madder) !important; }
+.validation-summary-errors ul { margin: 0; padding-left: 1.1rem; }
+
+/* Request progress */
+.steps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.step { font-size: 12px; color: #8a8f9b; font-weight: 500; }
+.step::before { content: ""; display: block; height: 6px; border-radius: 2px; background: #e3e6ea; margin-bottom: 6px; }
+.step.done { color: #181c22; }
+.step.done::before { background: var(--indigo); }
+.step.now { color: var(--indigo); font-weight: 700; }
+.step.now::before { background: var(--buri); }
+.steps.stopped .step.now { color: var(--madder); }
+.steps.stopped .step.now::before { background: var(--madder); }
+
+.claim-stub { border: 2px dashed var(--indigo); border-radius: 10px; padding: 1rem 1.25rem; }
+.claim-stub strong { font-size: 1.8rem; color: var(--indigo); letter-spacing: .04em; }
+.amount-due { font-size: 2rem; font-weight: 700; color: var(--indigo); }
+
+dl.info dt { font-weight: 500; color: #6b7080; font-size: 13px; }
+dl.info dd { font-weight: 600; margin-bottom: .9rem; }
+
+/* Live indicator */
+.live { display: inline-flex; align-items: center; gap: 6px; color: #13804a; font-weight: 600; }
+.live .dot { width: 8px; height: 8px; border-radius: 4px; background: #13804a; }
+.live.off { color: var(--madder); }
+.live.off .dot { background: var(--madder); }
+.live.flash .dot { animation: pulse .9s ease-out; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(19, 128, 74, .6); } 100% { box-shadow: 0 0 0 10px rgba(19, 128, 74, 0); } }
