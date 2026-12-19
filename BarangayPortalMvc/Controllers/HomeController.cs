@@ -23,9 +23,10 @@ public class HomeController : Controller
         ViewBag.OpenRequests = await _db.ClearanceRequests.CountAsync(r => open.Contains(r.Status));
         ViewBag.ForPayment = await _db.ClearanceRequests.CountAsync(r => r.Status == RequestStatus.ForPayment);
         ViewBag.ReadyForPickup = await _db.ClearanceRequests.CountAsync(r => r.Status == RequestStatus.ReadyForPickup);
-        ViewBag.Collected = await _db.PaymentRecords
+        // SQLite has no decimal type, so the amounts are added up here in C#
+        ViewBag.Collected = (await _db.PaymentRecords
             .Where(p => p.Status == PaymentStatus.Paid)
-            .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+            .Select(p => p.Amount).ToListAsync()).Sum();
 
         var latest = await _db.ClearanceRequests
             .Include(r => r.Resident)

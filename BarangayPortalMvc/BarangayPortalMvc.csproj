@@ -7,12 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- EF Core 9 + Pomelo (MySQL/MariaDB). Pomelo 9 needs EF Core 9.x; both run fine on .NET 10. -->
-    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.*">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <!-- EF Core with SQLite: the whole database is one file, barangay.db, next to the app -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.*" />
   </ItemGroup>
 
 </Project>
