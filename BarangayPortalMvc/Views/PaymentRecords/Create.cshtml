@@ -1,0 +1,76 @@
+@model PaymentRecord
+@{
+    ViewData["Title"] = "Simulate payment";
+    var request = (ClearanceRequest)ViewBag.Request;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Simulate payment</h1>
+        <p>Request <span class="mono">@request.ReferenceNo</span> · @request.DocumentType?.Name × @request.Copies for @request.Resident?.FullName</p>
+    </div>
+</div>
+
+<div class="alert alert-info d-flex gap-2 align-items-start">
+    <i class="bi bi-info-circle"></i>
+    <div><strong>Simulation only.</strong> No real money is charged and nothing connects to GCash or Maya. Pick a method and a result to see how the system handles it.</div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-secondary small">Amount due</div>
+                <div class="amount-due">₱@request.AmountDue.ToString("N2")</div>
+                <div class="text-secondary small mt-2">Fee ₱@(request.DocumentType?.Fee.ToString("N2")) × @request.Copies @(request.Copies == 1 ? "copy" : "copies"). Computed by the system; it can't be typed in.</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" id="pay-form">
+                    <input type="hidden" asp-for="ClearanceRequestId" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <label class="form-label">Pay with</label>
+                    <div class="btn-group w-100 mb-3" role="group">
+                        @foreach (var m in Enum.GetValues<PaymentMethod>())
+                        {
+                            <input type="radio" class="btn-check" asp-for="Method" value="@m" id="method-@m" />
+                            <label class="btn btn-outline-primary" for="method-@m">@m</label>
+                        }
+                    </div>
+
+                    <label class="form-label">Result</label>
+                    <div class="btn-group w-100 mb-2" role="group">
+                        <input type="radio" class="btn-check" name="declined" value="false" id="result-ok" checked />
+                        <label class="btn btn-outline-success" for="result-ok"><i class="bi bi-check-circle"></i> Approved</label>
+                        <input type="radio" class="btn-check" name="declined" value="true" id="result-no" />
+                        <label class="btn btn-outline-danger" for="result-no"><i class="bi bi-x-circle"></i> Declined</label>
+                    </div>
+                    <p class="form-text mb-0">Approved: the request moves to Processing and gets an OR number. Declined: nothing changes, and the resident can pay again. GCash and Maya payments get a made-up reference number.</p>
+
+                    <div class="d-flex gap-2 mt-4 align-items-center">
+                        <button type="submit" class="btn btn-primary" id="pay-btn"><i class="bi bi-play-circle"></i> Run simulation</button>
+                        <a asp-controller="ClearanceRequests" asp-action="Details" asp-route-id="@request.Id" class="btn btn-outline-secondary">Back</a>
+                        <span id="pay-wait" class="text-secondary ms-2" hidden><span class="spinner-border spinner-border-sm"></span> Processing payment…</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Short fake "processing" pause so it feels like a payment going through
+        const form = document.getElementById("pay-form");
+        form.addEventListener("submit", e => {
+            e.preventDefault();
+            document.getElementById("pay-btn").disabled = true;
+            document.getElementById("pay-wait").hidden = false;
+            setTimeout(() => form.submit(), 1200);
+        });
+    </script>
+}

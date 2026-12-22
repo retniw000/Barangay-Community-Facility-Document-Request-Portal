@@ -1,0 +1,11 @@
+@model PaymentStatus
+@* Bootstrap badge for a payment status *@
+@{
+    var (css, text) = Model switch
+    {
+        PaymentStatus.Paid => ("text-bg-success", "Paid"),
+        PaymentStatus.Rejected => ("text-bg-danger", "Declined"),
+        _ => ("text-bg-info", "Free")
+    };
+}
+<span class="badge rounded-1 @css">@text</span>

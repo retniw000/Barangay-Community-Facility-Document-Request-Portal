@@ -1,0 +1,80 @@
+@model List<DocumentType>
+@{
+    ViewData["Title"] = "Document types";
+    ViewData["Live"] = true;
+    var status = ViewData["Status"] as string;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Document types</h1>
+        <p>@Model.Count(d => d.IsActive) open for requests · @Model.Count shown</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add document type</a>
+</div>
+
+<form asp-action="Index" method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label" for="search">Search</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input id="search" name="search" value="@ViewData["Search"]" class="form-control" placeholder="Document name" />
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="status">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All</option>
+                <option value="open" selected="@(status == "open")">Open for requests</option>
+                <option value="off" selected="@(status == "off")">Turned off</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-soft flex-fill">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Document</th>
+                    <th class="text-end">Fee</th>
+                    <th>Processing</th>
+                    <th>Valid for</th>
+                    <th class="text-end">Requests</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-secondary py-5">No document types match.</td></tr>
+                }
+                @foreach (var d in Model)
+                {
+                    <tr data-row="@d.Id-@d.UpdatedAt.Ticks">
+                        <td><a asp-action="Details" asp-route-id="@d.Id" class="fw-semibold text-decoration-none">@d.Name</a><span class="sub">@d.Description</span></td>
+                        <td class="text-end mono">@(d.Fee == 0 ? "Free" : $"₱{d.Fee:N2}")</td>
+                        <td>@(d.ProcessingDays == 0 ? "Same day" : $"{d.ProcessingDays} day{(d.ProcessingDays == 1 ? "" : "s")}")</td>
+                        <td>@d.ValidityMonths months</td>
+                        <td class="text-end">@d.Requests.Count</td>
+                        <td>
+                            @if (d.IsActive) { <span class="badge rounded-1 text-bg-success">Open</span> }
+                            else { <span class="badge rounded-1 text-bg-secondary">Off</span> }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+                            <a asp-action="Delete" asp-route-id="@d.Id" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
