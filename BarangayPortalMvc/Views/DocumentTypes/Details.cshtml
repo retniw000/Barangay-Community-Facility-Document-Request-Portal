@@ -1,0 +1,61 @@
+@model DocumentType
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@Model.Name</h1>
+        <p>@Model.Description</p>
+    </div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <dl class="info mb-0">
+                    <dt>Fee</dt><dd>@(Model.Fee == 0 ? "Free" : $"₱{Model.Fee:N2}")</dd>
+                    <dt>Processing</dt><dd>@(Model.ProcessingDays == 0 ? "Same day" : $"{Model.ProcessingDays} day(s)")</dd>
+                    <dt>Valid for</dt><dd>@Model.ValidityMonths months</dd>
+                    <dt>Status</dt><dd>@(Model.IsActive ? "Open for requests" : "Turned off")</dd>
+                    <dt>Requirements</dt>
+                    <dd>
+                        @if (Model.RequirementList.Length == 0) { <span>None</span> }
+                        <ul class="ps-3 mb-0 fw-normal">
+                            @foreach (var req in Model.RequirementList) { <li>@req</li> }
+                        </ul>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card table-card h-100">
+            <div class="card-header bg-white fw-semibold">Requests for this document (@Model.Requests.Count)</div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Request no.</th><th>Resident</th><th>Status</th><th>Filed</th></tr></thead>
+                    <tbody>
+                        @if (Model.Requests.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-center text-secondary py-4">No requests yet.</td></tr>
+                        }
+                        @foreach (var q in Model.Requests.OrderByDescending(q => q.CreatedAt))
+                        {
+                            <tr>
+                                <td><a asp-controller="ClearanceRequests" asp-action="Details" asp-route-id="@q.Id" class="mono text-decoration-none">@q.ReferenceNo</a></td>
+                                <td>@q.Resident?.FullName</td>
+                                <td><partial name="_RequestStatus" model="q.Status" /></td>
+                                <td>@q.CreatedAt.ToString("MMM d, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link px-0 mt-3"><i class="bi bi-arrow-left"></i> Back to document types</a>
