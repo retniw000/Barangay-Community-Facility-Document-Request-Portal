@@ -1,0 +1,15 @@
+@model RequestStatus
+@* Bootstrap badge for a request status *@
+@{
+    var (css, icon) = Model switch
+    {
+        RequestStatus.Submitted => ("text-bg-primary", "bi-inbox"),
+        RequestStatus.UnderReview => ("badge-review", "bi-search"),
+        RequestStatus.ForPayment => ("text-bg-warning", "bi-cash-coin"),
+        RequestStatus.Processing => ("badge-processing", "bi-printer"),
+        RequestStatus.ReadyForPickup => ("text-bg-success", "bi-bag-check"),
+        RequestStatus.Released => ("text-bg-secondary", "bi-check2-all"),
+        _ => ("text-bg-danger", "bi-x-circle")
+    };
+}
+<span class="badge rounded-1 @css"><i class="bi @icon"></i> @ClearanceRequestsController.Label(Model)</span>

@@ -1,0 +1,75 @@
+@model ClearanceRequest
+@{
+    ViewData["Title"] = "New request";
+    var fees = (Dictionary<int, decimal>)ViewBag.Fees;
+}
+
+<div class="page-head">
+    <div>
+        <h1>New request</h1>
+        <p>For a walk-in resident, or on a resident's behalf.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="ResidentId" class="form-label"></label> <span class="text-danger">*</span>
+                    <select asp-for="ResidentId" asp-items="ViewBag.Residents" class="form-select">
+                        <option value="0">Choose…</option>
+                    </select>
+                    <span asp-validation-for="ResidentId"></span>
+                    <div class="form-text">Not on the list? <a asp-controller="Residents" asp-action="Create">Add the resident first</a>.</div>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DocumentTypeId" class="form-label"></label> <span class="text-danger">*</span>
+                    <select asp-for="DocumentTypeId" asp-items="ViewBag.DocumentTypes" class="form-select">
+                        <option value="0">Choose…</option>
+                    </select>
+                    <span asp-validation-for="DocumentTypeId"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Purpose" class="form-label"></label> <span class="text-danger">*</span>
+                    <select asp-for="Purpose" asp-items="ViewBag.Purposes" class="form-select">
+                        <option value="">Choose…</option>
+                    </select>
+                    <span asp-validation-for="Purpose"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="Copies" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="Copies" class="form-control" min="1" max="5" />
+                    <span asp-validation-for="Copies"></span>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-label">Amount due</div>
+                    <div class="amount-due" id="amount">—</div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> File request</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Back to list</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Shows fee × copies as the staff fills in the form (the server computes it again on save)
+        const fees = @Json.Serialize(fees);
+        const doc = document.getElementById("DocumentTypeId"), copies = document.getElementById("Copies"), out = document.getElementById("amount");
+        function showAmount() {
+            const fee = fees[doc.value];
+            if (fee === undefined) { out.textContent = "—"; return; }
+            const total = fee * (Number(copies.value) || 1);
+            out.textContent = total === 0 ? "Free" : "₱" + total.toLocaleString("en-PH", { minimumFractionDigits: 2 });
+        }
+        doc.addEventListener("change", showAmount);
+        copies.addEventListener("input", showAmount);
+        showAmount();
+    </script>
+}
