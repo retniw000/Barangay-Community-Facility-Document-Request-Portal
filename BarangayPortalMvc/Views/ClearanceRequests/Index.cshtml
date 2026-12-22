@@ -1,0 +1,116 @@
+@model List<ClearanceRequest>
+@{
+    ViewData["Title"] = "Requests";
+    ViewData["Live"] = true;
+    var counts = (Dictionary<RequestStatus, int>)ViewBag.Counts;
+    int Count(params RequestStatus[] s) => s.Sum(x => counts.GetValueOrDefault(x));
+    var status = ViewData["Status"] as string;
+    var search = ViewData["Search"] as string;
+    var docId = ViewData["DocumentTypeId"] as int?;
+
+    var cards = new (string Key, string Label, int Value)[]
+    {
+        ("Submitted", "New", Count(RequestStatus.Submitted)),
+        ("UnderReview", "Under review", Count(RequestStatus.UnderReview)),
+        ("ForPayment", "For payment", Count(RequestStatus.ForPayment)),
+        ("Processing", "Processing", Count(RequestStatus.Processing)),
+        ("ReadyForPickup", "Ready for pickup", Count(RequestStatus.ReadyForPickup)),
+        ("Released", "Released", Count(RequestStatus.Released)),
+    };
+}
+
+<div class="page-head">
+    <div>
+        <h1>Requests</h1>
+        <p>@Count(RequestStatus.Submitted, RequestStatus.UnderReview, RequestStatus.ForPayment, RequestStatus.Processing, RequestStatus.ReadyForPickup) open · @counts.Values.Sum() total</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-file-earmark-plus"></i> New request</a>
+</div>
+
+<div class="row g-2 mb-3">
+    @foreach (var c in cards)
+    {
+        <div class="col-6 col-md-4 col-xl-2">
+            <a class="card stat-card h-100 @(status == c.Key ? "active" : "")" asp-action="Index" asp-route-status="@c.Key">
+                <div class="card-body py-3">
+                    <div class="stat-label">@c.Label</div>
+                    <div class="stat-value">@c.Value</div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="search">Search</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input id="search" name="search" value="@search" class="form-control" placeholder="Request no. or resident" />
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="status">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="open" selected="@(status == "open")">All open</option>
+                <option value="all" selected="@(status == "all")">Everything</option>
+                @foreach (var s in Enum.GetValues<RequestStatus>())
+                {
+                    <option value="@s" selected="@(status == s.ToString())">@ClearanceRequestsController.Label(s)</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="documentTypeId">Document</label>
+            <select id="documentTypeId" name="documentTypeId" class="form-select" asp-items="ViewBag.DocumentTypes">
+                <option value="">All documents</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-soft flex-fill">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary" title="Clear"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </div>
+</form>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Request no.</th>
+                    <th>Resident</th>
+                    <th>Document</th>
+                    <th class="text-end">Amount</th>
+                    <th>Status</th>
+                    <th>Filed</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-secondary py-5">
+                        <i class="bi bi-inbox fs-2 d-block mb-1"></i>No requests here.
+                    </td></tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr data-row="@r.Id-@r.Status-@r.Payments.Count">
+                        <td class="mono">@r.ReferenceNo</td>
+                        <td>@r.Resident?.FullName<span class="sub">@r.Resident?.Purok</span></td>
+                        <td>@r.DocumentType?.Name<span class="sub">@r.Purpose · @r.Copies @(r.Copies == 1 ? "copy" : "copies")</span></td>
+                        <td class="text-end mono">@(r.AmountDue == 0 ? "Free" : $"₱{r.AmountDue:N2}")</td>
+                        <td>
+                            <partial name="_RequestStatus" model="r.Status" />
+                            @if (r.HasPendingPayment) { <span class="badge rounded-1 text-bg-warning">Payment to verify</span> }
+                        </td>
+                        <td class="text-nowrap">@r.CreatedAt.ToString("MMM d, h:mm tt")</td>
+                        <td class="text-end"><a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Open</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

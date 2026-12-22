@@ -1,0 +1,162 @@
+@model ClearanceRequest
+@{
+    ViewData["Title"] = $"Request {Model.ReferenceNo}";
+    var steps = new[] { RequestStatus.Submitted, RequestStatus.UnderReview, RequestStatus.ForPayment,
+                        RequestStatus.Processing, RequestStatus.ReadyForPickup, RequestStatus.Released };
+    bool stopped = Model.Status is RequestStatus.Rejected or RequestStatus.Cancelled;
+    int at = stopped ? 1 : Array.IndexOf(steps, Model.Status);
+}
+
+<div class="page-head">
+    <div>
+        <h1>@Model.DocumentType?.Name</h1>
+        <p>Request no. <span class="mono">@Model.ReferenceNo</span> · @Model.Resident?.FullName</p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (ClearanceRequestsController.CanEdit(Model))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Edit</a>
+        }
+        @if (ClearanceRequestsController.CanDelete(Model))
+        {
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
+        }
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="steps @(stopped ? "stopped" : "")">
+            @for (int i = 0; i < steps.Length; i++)
+            {
+                <div class="step @(i < at ? "done" : i == at ? "now" : "")">
+                    @(stopped && i == at ? ClearanceRequestsController.Label(Model.Status) : ClearanceRequestsController.Label(steps[i]))
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Request</span>
+                <partial name="_RequestStatus" model="Model.Status" />
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.Remarks))
+                {
+                    <div class="alert @(stopped ? "alert-danger" : "alert-secondary") py-2">@Model.Remarks</div>
+                }
+                <dl class="row info mb-0">
+                    <div class="col-sm-6"><dt>Resident</dt><dd><a asp-controller="Residents" asp-action="Details" asp-route-id="@Model.ResidentId" class="text-decoration-none">@Model.Resident?.FullName</a></dd></div>
+                    <div class="col-sm-6"><dt>Address</dt><dd>@Model.Resident?.Address, @Model.Resident?.Purok</dd></div>
+                    <div class="col-sm-6"><dt>Document</dt><dd>@Model.DocumentType?.Name</dd></div>
+                    <div class="col-sm-6"><dt>Purpose</dt><dd>@Model.Purpose</dd></div>
+                    <div class="col-sm-6"><dt>Copies</dt><dd>@Model.Copies</dd></div>
+                    <div class="col-sm-6"><dt>Amount due</dt><dd>@(Model.AmountDue == 0 ? "Free" : $"₱{Model.AmountDue:N2}")</dd></div>
+                    <div class="col-sm-6"><dt>Filed</dt><dd>@Model.CreatedAt.ToString("MMM d, yyyy h:mm tt")</dd></div>
+                    <div class="col-sm-6"><dt>Last updated</dt><dd>@Model.UpdatedAt.ToString("MMM d, yyyy h:mm tt")</dd></div>
+                    @if (Model.ReleasedAt is DateTime released)
+                    {
+                        <div class="col-sm-6"><dt>Released</dt><dd>@released.ToString("MMM d, yyyy h:mm tt")</dd></div>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100 border-primary-subtle">
+            <div class="card-header bg-white fw-semibold">Next step</div>
+            <div class="card-body d-flex flex-column gap-2">
+                @switch (Model.Status)
+                {
+                    case RequestStatus.Submitted:
+                    case RequestStatus.UnderReview:
+                        <p class="mb-1 text-secondary">Check the resident's requirements, then approve or reject.</p>
+                        @if (Model.Status == RequestStatus.Submitted)
+                        {
+                            <form asp-action="Review" asp-route-id="@Model.Id" method="post">
+                                <button class="btn btn-soft w-100"><i class="bi bi-search"></i> Start review</button>
+                            </form>
+                        }
+                        <form asp-action="Approve" asp-route-id="@Model.Id" method="post">
+                            <button class="btn btn-primary w-100"><i class="bi bi-check2-circle"></i> @(Model.AmountDue == 0 ? "Approve (free, skips payment)" : "Approve")</button>
+                        </form>
+                        <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="border rounded p-2">
+                            <label for="reason" class="form-label small mb-1">Reason the resident will see</label>
+                            <textarea id="reason" name="reason" class="form-control mb-2" rows="2" maxlength="255" required></textarea>
+                            <button class="btn btn-outline-danger w-100"><i class="bi bi-x-circle"></i> Reject</button>
+                        </form>
+                        break;
+
+                    case RequestStatus.ForPayment:
+                        <div class="text-secondary small">Amount due</div>
+                        <div class="amount-due">₱@Model.AmountDue.ToString("N2")</div>
+                        <a asp-controller="PaymentRecords" asp-action="Create" asp-route-requestId="@Model.Id" class="btn btn-primary"><i class="bi bi-cash-coin"></i> Simulate payment</a>
+                        break;
+
+                    case RequestStatus.Processing:
+                        <p class="mb-1 text-secondary">Print the document and have it signed.</p>
+                        <form asp-action="MarkReady" asp-route-id="@Model.Id" method="post">
+                            <button class="btn btn-primary w-100"><i class="bi bi-printer"></i> Printed and signed, ready for pickup</button>
+                        </form>
+                        break;
+
+                    case RequestStatus.ReadyForPickup:
+                        <div class="claim-stub d-flex justify-content-between align-items-center mb-2">
+                            <div><div class="small text-secondary">Claim no.</div><strong>@Model.Id.ToString("0000")</strong></div>
+                            <div class="small text-secondary text-end">Window 2<br />Mon to Fri, 8 AM to 5 PM</div>
+                        </div>
+                        <form asp-action="Release" asp-route-id="@Model.Id" method="post">
+                            <button class="btn btn-primary w-100"><i class="bi bi-bag-check"></i> Release document</button>
+                        </form>
+                        break;
+
+                    default:
+                        <p class="mb-0 text-secondary">This request is closed.</p>
+                        break;
+                }
+
+                @if (Model.Status is RequestStatus.Submitted or RequestStatus.UnderReview or RequestStatus.ForPayment)
+                {
+                    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="mt-auto pt-2"
+                          onsubmit="return confirm('Cancel request @Model.ReferenceNo?');">
+                        <button class="btn btn-link text-danger px-0">Cancel this request</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card table-card mt-3">
+    <div class="card-header bg-white fw-semibold">Payments</div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Date</th><th>Method</th><th>Reference no.</th><th class="text-end">Amount</th><th>OR no.</th><th>Status</th><th>Checked by</th></tr></thead>
+            <tbody>
+                @if (Model.Payments.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-secondary py-3">No payments yet.</td></tr>
+                }
+                @foreach (var p in Model.Payments.OrderBy(p => p.PaidAt))
+                {
+                    <tr>
+                        <td>@p.PaidAt.ToString("MMM d, h:mm tt")</td>
+                        <td>@p.Method</td>
+                        <td class="mono">@(p.ReferenceNo ?? "—")</td>
+                        <td class="text-end mono">₱@p.Amount.ToString("N2")</td>
+                        <td class="mono">@(p.OrNumber ?? "—")</td>
+                        <td><partial name="_PaymentStatus" model="p.Status" /></td>
+                        <td>@(p.VerifiedBy ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link px-0 mt-3"><i class="bi bi-arrow-left"></i> Back to requests</a>
