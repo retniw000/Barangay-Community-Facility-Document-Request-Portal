@@ -1,0 +1,28 @@
+@model PaymentRecord
+@{
+    ViewData["Title"] = "Delete payment";
+}
+
+<div class="card border-danger-subtle mx-auto" style="max-width: 640px">
+    <div class="card-body p-4">
+        <h1 class="h3 text-danger"><i class="bi bi-trash"></i> Delete payment record?</h1>
+        @if (Model.Status is PaymentStatus.Paid or PaymentStatus.Waived)
+        {
+            <div class="alert alert-warning mt-3">Paid and free payments are kept for the records.</div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+        }
+        else
+        {
+            <p class="mt-3">
+                @Model.Method payment of <strong>₱@Model.Amount.ToString("N2")</strong>
+                for request <span class="mono">@Model.ClearanceRequest?.ReferenceNo</span>
+                (@Model.ClearanceRequest?.Resident?.FullName). It can't be undone.
+            </p>
+            <form asp-action="Delete" method="post" class="d-flex gap-2">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger">Delete</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        }
+    </div>
+</div>
